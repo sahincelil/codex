@@ -92,8 +92,15 @@ impl ChatWidget<'_> {
             let (codex, session_event, _ctrl_c) = match init_codex(config_for_agent_loop).await {
                 Ok(vals) => vals,
                 Err(e) => {
-                    // TODO: surface this error to the user.
+                    // Surface the initialization failure to the user via the
+                    // normal error-rendering path instead of only logging it.
                     tracing::error!("failed to initialize codex: {e}");
+                    app_event_tx_clone.send(AppEvent::CodexEvent(Event {
+                        id: "".to_string(),
+                        msg: EventMsg::Error(ErrorEvent {
+                            message: format!("Failed to initialize codex: {e}"),
+                        }),
+                    }));
                     return;
                 }
             };
